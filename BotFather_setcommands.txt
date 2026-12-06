@@ -19,3 +19,4 @@ proximo - Envia o cardápio da próxima refeição
 bandeco - ENVIA A PORRA DO CARDÁPIOOOOO
 toschi - MAIS BIXOOOOOOO
 matricula - Chegou a época do ano
+especial - Pra quando mandarem comando errado pro bandecobot
