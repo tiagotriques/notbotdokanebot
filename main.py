@@ -282,7 +282,8 @@ def toschi(update, context):
                    origID=363, origChannel="@ofwdnovo")
 
 
-def proximo(update, context, option=None):
+def proximo(update, context, option=None, word=None):
+    #Word só é usada quando a option for especial
     logMessageReceived(update, context, logger)
 
     m, d, A, H = strftime("%m %d %A %H", gmtime(time()-3*60*60)).split()
@@ -292,7 +293,7 @@ def proximo(update, context, option=None):
                 "Friday": "Sexta", "Saturday": "Sábado",
                 "Sunday": "Domingo"}
 
-    if not option or option == "chuchu":
+    if not option or option == "chuchu" or option == "especial":
         if H <= 13:
             mealTime = "☀ Almoço"
         elif H >= 19:
@@ -317,7 +318,7 @@ def proximo(update, context, option=None):
         return
 
     mealKey = "cardapio#" + day + mealTime[2]
-    if mealKey in memory and option != "chuchu":
+    if mealKey in memory and option != "chuchu" and option !="especial":
         s = memory[mealKey]
 
         update.message.reply_text(s, parse_mode="Markdown")
@@ -350,6 +351,12 @@ def proximo(update, context, option=None):
                      "Morango com gosto de chuchu do mercadão de São Paulo",
                      "Miolo de pão ao chuchu", "Suco de Limão que parece Tamarindo e tem gosto de Chuchu",
                      calories)
+    elif option == "especial":
+        s = s.format(mealTime, weekday, day, f"{word} com legumes", f"{word} à parmegiana",
+                     f"PVT de {word}", f"Folha de {word}", f"Picolé de {word}",
+                     f"Banana sabor {word} geneticamente alterada",
+                     f"Mini pão alemão von {word}", f"Suco de uva com gosto de {word}",
+                     calories)
     else:
         s = s.format(mealTime, weekday, day, salada, carne, veg, 
                      mistura, doce, fruta, pao, bebida, calories)
@@ -361,6 +368,14 @@ def proximo(update, context, option=None):
 def almoco(update, context): proximo(update, context, "almoco")
 def jantar(update, context): proximo(update, context, "jantar")
 def chuchu(update, context): proximo(update, context, "chuchu")
+def especial(update, context): 
+    if context.args:
+        word = context.args[0] 
+        proximo(update,context, "especial", word)
+    else:
+        s = "Seu bixo manda um especial pro chef fazer"
+        update.message.reply_text(s, parse_mode="Markdown")
+        logMessageSent(update, context, logger, "TXT", s)
 
 def _sendSimpleText(update, context, text):
     logMessageReceived(update, context, logger)
@@ -401,6 +416,7 @@ def main():
     dp.add_handler(CommandHandler("toschi", toschi))
     dp.add_handler(CommandHandler("matricula", matricula))
     dp.add_handler(CommandHandler("chuchu", chuchu))
+    dp.add_handler(CommandHandler("especial", especial))
 
     updater.start_polling()
     logging.info("=== Bot running! ===")
